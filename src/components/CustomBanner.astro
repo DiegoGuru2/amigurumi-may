@@ -1,0 +1,75 @@
+---
+import { buildWhatsAppUrl } from '../lib/site';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const waCustom = buildWhatsAppUrl(
+  '¡Hola Amigurumi May! Tengo una idea especial para un tejido personalizado y quisiera cotizarla.',
+);
+---
+
+<section class:list={['mx-auto max-w-6xl px-4 sm:px-6', compact ? 'py-8' : 'py-16']}>
+  <div
+    class="relative overflow-hidden rounded-[2rem] border border-lilac/80 bg-watercolor px-6 py-12 sm:px-12 sm:py-16 text-center shadow-[var(--shadow-card)]"
+  >
+    <!-- Decorative botanical corner sprigs -->
+    <svg
+      aria-hidden="true"
+      class="pointer-events-none absolute -top-6 -left-6 h-40 w-40 text-lavender/25"
+      viewBox="0 0 160 160"
+      fill="none"
+    >
+      <path d="M18 135C45 88 78 58 132 32" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="62" cy="78" rx="17" ry="7" transform="rotate(-35 62 78)" fill="currentColor" />
+      <ellipse cx="98" cy="54" rx="15" ry="7" transform="rotate(-20 98 54)" fill="#737E3B" opacity="0.4" />
+      <circle cx="132" cy="32" r="8" fill="currentColor" opacity="0.6" />
+    </svg>
+
+    <svg
+      aria-hidden="true"
+      class="pointer-events-none absolute -bottom-6 -right-6 h-40 w-40 rotate-180 text-lavender/25"
+      viewBox="0 0 160 160"
+      fill="none"
+    >
+      <path d="M18 135C45 88 78 58 132 32" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      <ellipse cx="62" cy="78" rx="17" ry="7" transform="rotate(-35 62 78)" fill="currentColor" />
+      <ellipse cx="98" cy="54" rx="15" ry="7" transform="rotate(-20 98 54)" fill="#737E3B" opacity="0.4" />
+      <circle cx="132" cy="32" r="8" fill="currentColor" opacity="0.6" />
+    </svg>
+
+    <div class="relative mx-auto max-w-2xl">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-plum-soft shadow-xs">
+        Pedidos a tu medida
+      </span>
+
+      <h2 class="mt-4 text-3xl sm:text-4xl font-semibold text-plum">
+        ¿Tienes una idea especial?
+      </h2>
+
+      <p class="mt-3.5 text-base sm:text-lg leading-relaxed text-muted">
+        Podemos crear un tejido personalizado para ti: elige tu personaje favorito,
+        flores en los colores que sueñas, el tamaño ideal y dedicatoria para regalar.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <a
+          href="/personalizados"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-plum px-7 py-3.5 text-sm sm:text-base font-bold text-white shadow-[var(--shadow-pill)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-plum-dark"
+        >
+          <span>Solicita tu creación ♡</span>
+        </a>
+        <a
+          href={waCustom}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-plum/25 bg-white/90 px-6 py-3.5 text-sm sm:text-base font-bold text-plum transition-colors hover:bg-blush"
+        >
+          Hablar por WhatsApp
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

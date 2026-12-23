@@ -1,0 +1,208 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { SITE } from '../lib/site';
+
+const paletteOptions = [
+  { name: 'Lavanda', swatchClass: 'bg-[#A484D1]' },
+  { name: 'Rosa pastel', swatchClass: 'bg-[#F3B8D8]' },
+  { name: 'Morado', swatchClass: 'bg-[#4A286D]' },
+  { name: 'Amarillo girasol', swatchClass: 'bg-[#E7B23C]' },
+  { name: 'Crema / Blanco', swatchClass: 'bg-[#F5EFE6]' },
+  { name: 'Verde salvia', swatchClass: 'bg-[#737E3B]' },
+  { name: 'Rojo navideño', swatchClass: 'bg-[#C94141]' },
+  { name: 'Celeste suave', swatchClass: 'bg-[#9EC8E6]' },
+];
+---
+
+<MainLayout
+  title="Pedidos Personalizados"
+  description="Solicita un amigurumi, ramo de flores tejidas o llavero personalizado con tus colores, tamaño y detalles favoritos."
+  currentPath="/personalizados"
+>
+  <section class="bg-watercolor border-b border-lilac/50 py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full bg-sage-bg px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-sage-dark">
+        Diseños a medida
+      </span>
+      <h1 class="mt-4 text-4xl sm:text-5xl font-semibold text-plum">
+        Crea tu tejido personalizado
+      </h1>
+      <p class="mt-3 mx-auto max-w-2xl text-sm sm:text-base text-muted leading-relaxed">
+        Cuéntanos los detalles de tu idea y prepararemos un mensaje listo para enviarnos por
+        WhatsApp. Así cotizamos más rápido y sin olvidar ningún detalle ♡
+      </p>
+    </div>
+  </section>
+
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16">
+    <div class="grid gap-10 lg:grid-cols-12 items-start">
+      <!-- Interactive custom request form -->
+      <form
+        id="custom-order-form"
+        class="lg:col-span-7 space-y-6 rounded-[2rem] border border-lilac/70 bg-white p-6 sm:p-8 shadow-[var(--shadow-card)]"
+        data-wa-number={SITE.whatsappNumber}
+      >
+        <div class="grid gap-5 sm:grid-cols-2">
+          <div>
+            <label for="cust-name" class="block text-xs font-bold uppercase tracking-wider text-plum">
+              Tu nombre
+            </label>
+            <input
+              id="cust-name"
+              type="text"
+              maxlength="60"
+              placeholder="Ej. Camila"
+              class="mt-2 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+            />
+          </div>
+
+          <div>
+            <label for="cust-type" class="block text-xs font-bold uppercase tracking-wider text-plum">
+              Tipo de creación
+            </label>
+            <select
+              id="cust-type"
+              class="mt-2 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+            >
+              <option value="Amigurumi / Personaje">Amigurumi / Personaje</option>
+              <option value="Flores o ramo tejido">Flores o ramo tejido</option>
+              <option value="Llavero tejido">Llavero tejido</option>
+              <option value="Decoración / Macetita">Decoración / Macetita</option>
+              <option value="Otra idea especial">Otra idea especial</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2 sm:items-end">
+          <div>
+            <label for="cust-size" class="block text-xs font-bold uppercase tracking-wider text-plum">
+              Tamaño aproximado
+            </label>
+            <select
+              id="cust-size"
+              class="mt-2 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+            >
+              <option value="Mini / Llavero (6 a 10 cm)">Mini / Llavero (6 a 10 cm)</option>
+              <option value="Mediano (12 a 20 cm)" selected>Mediano (12 a 20 cm)</option>
+              <option value="Grande / Ramo (22 cm o más)">Grande / Ramo (22 cm o más)</option>
+              <option value="Aún no estoy seguro/a">Aún no estoy seguro/a</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="cust-date" class="block text-xs font-bold uppercase tracking-wider text-plum">
+              Fecha ideal (opcional)
+            </label>
+            <input
+              id="cust-date"
+              type="date"
+              class="mt-2 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+            />
+          </div>
+        </div>
+
+        <!-- Reference field -->
+        <div>
+          <label for="cust-ref" class="block text-xs font-bold uppercase tracking-wider text-plum">
+            Modelo o personaje de referencia (opcional)
+          </label>
+          <input
+            id="cust-ref"
+            type="text"
+            maxlength="120"
+            placeholder="Ej. Conejito girasol en maceta, Snoopy, ramo con 3 girasoles..."
+            class="mt-2 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+          />
+        </div>
+
+        <!-- Color palette picker -->
+        <div>
+          <span class="block text-xs font-bold uppercase tracking-wider text-plum">
+            Colores que te gustaría incluir (elige los que desees)
+          </span>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {
+              paletteOptions.map((color) => (
+                <button
+                  type="button"
+                  data-color-chip={color.name}
+                  class="color-chip inline-flex items-center gap-2 rounded-full border border-lilac bg-cream px-3.5 py-1.5 text-xs font-bold text-ink transition-all hover:border-plum cursor-pointer"
+                >
+                  <span
+                    class:list={['h-3.5 w-3.5 rounded-full border border-black/15', color.swatchClass]}
+                  />
+                  <span>{color.name}</span>
+                </button>
+              ))
+            }
+          </div>
+        </div>
+
+        <!-- Free description -->
+        <div>
+          <label for="cust-notes" class="block text-xs font-bold uppercase tracking-wider text-plum">
+            Cuéntanos los detalles de tu idea
+          </label>
+          <textarea
+            id="cust-notes"
+            rows="4"
+            maxlength="500"
+            placeholder="Ej. Quiero regalarlo por un cumpleaños, con un lacito morado y una tarjetita..."
+            class="mt-2 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+          ></textarea>
+        </div>
+
+        <button
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2.5 rounded-full bg-plum px-7 py-4 text-sm sm:text-base font-bold text-white shadow-[var(--shadow-pill)] transition-all hover:-translate-y-0.5 hover:bg-plum-dark cursor-pointer"
+        >
+          <span>Enviar solicitud por WhatsApp ♡</span>
+        </button>
+      </form>
+
+      <!-- Live message preview + Tips -->
+      <aside class="lg:col-span-5 space-y-6">
+        <div class="rounded-[2rem] border border-lilac/80 bg-watercolor-soft p-6 sm:p-7">
+          <div class="flex items-center gap-3">
+            <span class="flex h-10 w-10 items-center justify-center rounded-full bg-white shadow-xs p-1.5">
+              <img src="/logo/logo-mark.png" alt="" width="28" height="28" class="h-full w-full object-contain" />
+            </span>
+            <div>
+              <h2 class="text-lg font-semibold text-plum">Vista previa de tu mensaje</h2>
+              <p class="text-xs text-muted">Se abrirá automáticamente en WhatsApp</p>
+            </div>
+          </div>
+
+          <pre
+            id="wa-preview"
+            class="mt-4 whitespace-pre-wrap rounded-2xl border border-lilac/60 bg-white/95 p-4 text-xs sm:text-sm leading-relaxed text-ink font-sans"
+          ></pre>
+
+          <p class="mt-3 text-xs text-muted">
+            Tip: Si tienes una foto de referencia, podrás adjuntarla directamente en el chat de WhatsApp.
+          </p>
+        </div>
+
+        <div class="rounded-3xl border border-lilac/65 bg-white p-6 space-y-3.5">
+          <h3 class="text-lg font-semibold text-plum">Antes de encargar</h3>
+          <ul class="space-y-2.5 text-sm text-muted">
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-sage"></span>
+              <span>Los pedidos personalizados toman entre <strong>2 y 6 días hábiles</strong> según el tamaño y complejidad.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-lavender"></span>
+              <span>Te enviamos foto de avance antes de la entrega para asegurarnos de que te encante.</span>
+            </li>
+            <li class="flex items-start gap-2.5">
+              <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-plum-soft"></span>
+              <span>Podemos incluir empaque bonito para regalo bajo pedido.</span>
+            </li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+</MainLayout>
+
+<script type="module" src="/scripts/custom-order.js"></script>

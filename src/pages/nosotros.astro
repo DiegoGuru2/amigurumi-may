@@ -1,0 +1,114 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import CustomBanner from '../components/CustomBanner.astro';
+import { SITE } from '../lib/site';
+
+const values = [
+  {
+    title: 'Puntada a puntada',
+    description:
+      'No producimos en serie: cada amigurumi y flor se teje a mano con paciencia para lograr acabados firmes y delicados.',
+  },
+  {
+    title: 'Materiales suaves y duraderos',
+    description:
+      'Seleccionamos hilos de algodón de colores vibrantes y relleno hipoalergénico para que cada pieza se mantenga hermosa por años.',
+  },
+  {
+    title: 'Detalles con significado',
+    description:
+      'Creemos que un regalo hecho a mano guarda cariño real. Personalizamos tonos, accesorios y tamaños para cada persona especial.',
+  },
+];
+
+const careTips = [
+  'Lava a mano suavemente con agua fría y jabón neutro, sin frotar con fuerza.',
+  'Evita usar lavadora, secadora o blanqueadores para conservar la forma del tejido.',
+  'Retira el exceso de agua presionando con una toalla limpia y deja secar a la sombra sobre una superficie plana.',
+  'Para flores tejidas, basta quitar el polvo suavemente con un pincel seco o aire frío.',
+];
+---
+
+<MainLayout
+  title="Nosotros"
+  description="Conoce la historia de Amigurumi May, nuestro amor por el crochet artesanal y cómo cuidamos cada detalle de nuestros tejidos."
+  currentPath="/nosotros"
+>
+  <section class="bg-watercolor border-b border-lilac/50 py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6">
+      <div class="grid items-center gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="rounded-full border border-lilac/80 bg-white/90 p-3 sm:p-4 shadow-[var(--shadow-card)]">
+            <img
+              src="/logo/logo-amigurumi.png"
+              alt={`Logo circular oficial de ${SITE.name}`}
+              width="360"
+              height="360"
+              class="h-60 w-60 sm:h-72 sm:w-72 rounded-full object-contain mx-auto"
+            />
+          </div>
+        </div>
+
+        <div class="lg:col-span-7">
+          <span class="inline-flex items-center gap-2 rounded-full bg-sage-bg px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-sage-dark">
+            Nuestra historia
+          </span>
+          <h1 class="mt-4 text-4xl sm:text-5xl font-semibold text-plum leading-tight">
+            Detrás de cada ovillo hay una historia tejida con amor
+          </h1>
+          <p class="mt-5 text-base leading-relaxed text-muted">
+            <strong class="text-plum">{SITE.name}</strong> nació del deseo de transformar el arte
+            tradicional del crochet en detalles modernos, tiernos y memorables: desde un pequeño
+            llavero que te acompaña todos los días hasta un girasol eterno o un amigurumi creado
+            especialmente para alguien que amas.
+          </p>
+          <p class="mt-4 text-base leading-relaxed text-muted">
+            Cuidamos cada combinación de colores, cada puntada y la presentación final para que
+            recibir un paquete nuestro se sienta como abrir un abrazo.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Values -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-16">
+    <div class="grid gap-6 md:grid-cols-3">
+      {
+        values.map((val, idx) => (
+          <div class="rounded-3xl border border-lilac/65 bg-white p-7 shadow-[var(--shadow-card)]">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-blush text-sm font-extrabold text-plum">
+              0{idx + 1}
+            </span>
+            <h2 class="mt-4 text-xl font-semibold text-plum">{val.title}</h2>
+            <p class="mt-2.5 text-sm leading-relaxed text-muted">{val.description}</p>
+          </div>
+        ))
+      }
+    </div>
+
+    <!-- Care guide -->
+    <div class="mt-14 rounded-[2rem] border border-lilac/70 bg-white p-7 sm:p-10 shadow-[var(--shadow-card)]">
+      <div class="max-w-3xl">
+        <span class="text-xs font-bold uppercase tracking-[0.18em] text-sage-dark">
+          Cuidado artesanal
+        </span>
+        <h2 class="mt-2 text-2xl sm:text-3xl font-semibold text-plum">
+          ¿Cómo cuidar tus tejidos a crochet?
+        </h2>
+        <ul class="mt-5 grid gap-3.5 sm:grid-cols-2">
+          {
+            careTips.map((tip) => (
+              <li class="flex items-start gap-3 rounded-2xl bg-cream p-4 border border-lilac/40 text-sm text-ink/85">
+                <span class="mt-1 h-2 w-2 shrink-0 rounded-full bg-sage"></span>
+                <span>{tip}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <CustomBanner compact />
+</MainLayout>

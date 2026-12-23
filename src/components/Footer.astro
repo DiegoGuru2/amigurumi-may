@@ -1,0 +1,117 @@
+---
+import { SITE, buildWhatsAppUrl } from '../lib/site';
+import { getCategories } from '../lib/products';
+
+const categories = getCategories();
+const year = new Date().getFullYear();
+const whatsappLink = buildWhatsAppUrl('¡Hola Amigurumi May! Quisiera hacer una consulta sobre sus tejidos.');
+---
+
+<footer class="relative mt-20 border-t border-lilac/60 bg-watercolor-soft">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6 pt-14 pb-24 sm:py-14">
+    <div class="grid gap-10 md:grid-cols-12">
+      <!-- Brand column -->
+      <div class="md:col-span-4 flex flex-col items-start">
+        <a href="/" class="flex items-center gap-4 group">
+          <img
+            src="/logo/logo-amigurumi.png"
+            alt={`Logo circular floral de ${SITE.name}`}
+            width="104"
+            height="104"
+            class="h-24 w-24 sm:h-26 sm:w-26 shrink-0 rounded-full object-contain shadow-md ring-2 ring-white/80 transition-transform duration-300 group-hover:scale-105"
+          />
+          <div>
+            <span
+              class="block font-script text-3xl font-bold text-plum leading-none"
+            >
+              {SITE.name}
+            </span>
+            <span class="mt-1 block text-[11px] font-bold uppercase tracking-[0.22em] text-plum-soft">
+              {SITE.tagline}
+            </span>
+          </div>
+        </a>
+        <p class="mt-4 max-w-xs text-sm leading-relaxed text-muted">
+          Cada amigurumi, flor y llavero se teje a mano con algodón suave, calma y dedicación para
+          convertirse en un regalo inolvidable.
+        </p>
+        <div class="mt-5 inline-flex items-center gap-2 rounded-full bg-sage-bg px-3.5 py-1.5 text-xs font-bold text-sage-dark">
+          <span class="h-2 w-2 rounded-full bg-sage"></span>
+          100% artesanal · Tejido a crochet
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="md:col-span-2">
+        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-plum">Tienda</h3>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          <li><a href="/" class="hover:text-plum transition-colors">Inicio</a></li>
+          <li><a href="/catalogo" class="hover:text-plum transition-colors">Catálogo</a></li>
+          <li><a href="/personalizados" class="hover:text-plum transition-colors">Personalizados</a></li>
+          <li><a href="/galeria" class="hover:text-plum transition-colors">Galería</a></li>
+          <li><a href="/nosotros" class="hover:text-plum transition-colors">Nosotros</a></li>
+          <li><a href="/contacto" class="hover:text-plum transition-colors">Contacto</a></li>
+        </ul>
+      </div>
+
+      <!-- Categories -->
+      <div class="md:col-span-3">
+        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-plum">Categorías</h3>
+        <ul class="mt-4 space-y-2.5 text-sm text-muted">
+          {
+            categories.map((cat) => (
+              <li>
+                <a
+                  href={`/catalogo?categoria=${cat.slug}`}
+                  class="hover:text-plum transition-colors"
+                >
+                  {cat.name}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <!-- Direct contact -->
+      <div class="md:col-span-3">
+        <h3 class="text-sm font-bold uppercase tracking-[0.16em] text-plum">Hablemos</h3>
+        <p class="mt-4 text-sm text-muted leading-relaxed">
+          ¿Buscas un color diferente o un personaje especial? Te atendemos directo por WhatsApp.
+        </p>
+        <div class="mt-4 flex flex-wrap gap-2.5">
+          <a
+            href={whatsappLink}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full bg-plum px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-plum-dark"
+          >
+            WhatsApp
+          </a>
+          <a
+            href={SITE.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full border border-lilac bg-white px-4 py-2 text-xs font-bold text-plum transition-colors hover:bg-blush"
+          >
+            Instagram
+          </a>
+          <a
+            href={SITE.facebookUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-2 rounded-full border border-lilac bg-white px-4 py-2 text-xs font-bold text-plum transition-colors hover:bg-blush"
+          >
+            Facebook
+          </a>
+        </div>
+        <p class="mt-4 text-xs text-muted">{SITE.schedule}</p>
+      </div>
+    </div>
+
+    <div class="mt-12 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-lilac/60 pt-6 text-xs text-muted">
+      <p>© {year} {SITE.name} · {SITE.tagline}. Todos los derechos reservados.</p>
+      <p>Diseñado con dedicación para tejidos artesanales ♡</p>
+    </div>
+  </div>
+</footer>

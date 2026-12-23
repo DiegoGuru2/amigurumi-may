@@ -1,0 +1,161 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import CustomBanner from '../components/CustomBanner.astro';
+import { getCategories, getGalleryItems } from '../lib/products';
+import { SITE } from '../lib/site';
+
+const categories = getCategories();
+const items = getGalleryItems();
+---
+
+<MainLayout
+  title="Galería de Creaciones"
+  description="Fotografías reales de trabajos terminados, amigurumis, girasoles tejidos y llaveros hechos a mano por Amigurumi May."
+  currentPath="/galeria"
+>
+  <section class="bg-watercolor border-b border-lilac/50 py-12 sm:py-16">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-plum-soft">
+        Trabajos terminados
+      </span>
+      <h1 class="mt-4 text-4xl sm:text-5xl font-semibold text-plum">
+        Galería de creaciones
+      </h1>
+      <p class="mt-3 mx-auto max-w-2xl text-sm sm:text-base text-muted leading-relaxed">
+        Cada fotografía refleja horas de tejido artesanal y pedidos especiales entregados con amor.
+        Toca cualquier foto para verla en detalle.
+      </p>
+
+      <!-- Category filter pills -->
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          data-gallery-filter="all"
+          class="gallery-chip rounded-full bg-plum px-4 py-2 text-xs sm:text-sm font-bold text-white shadow-sm hover:bg-plum-dark cursor-pointer"
+        >
+          Todas
+        </button>
+        {
+          categories.map((cat) => (
+            <button
+              type="button"
+              data-gallery-filter={cat.slug}
+              class="gallery-chip rounded-full border border-lilac bg-white/90 px-4 py-2 text-xs sm:text-sm font-bold text-plum hover:bg-blush cursor-pointer"
+            >
+              {cat.name}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <!-- Gallery Grid -->
+  <section class="mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16">
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        items.map((item, idx) => (
+          <button
+            type="button"
+            data-gallery-card
+            data-category={item.category}
+            data-index={idx}
+            data-title={item.title}
+            data-caption={item.caption}
+            data-image={item.image}
+            data-size={item.size ?? ''}
+            class="card-boutique group relative overflow-hidden rounded-3xl text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-plum"
+          >
+            <div class="overflow-hidden bg-blush/50">
+              <img
+                src={item.image}
+                alt={item.title}
+                loading="lazy"
+                class="aspect-[4/4] w-full object-cover transition-transform duration-500 group-hover:scale-106"
+              />
+            </div>
+            <div class="p-4 sm:p-5 bg-white">
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-lg font-semibold text-plum">{item.title}</h2>
+                {item.size && (
+                  <span class="rounded-full bg-blush px-2.5 py-0.5 text-[11px] font-bold text-plum-soft">
+                    {item.size}
+                  </span>
+                )}
+              </div>
+              <p class="mt-1 text-xs sm:text-sm text-muted line-clamp-2">{item.caption}</p>
+            </div>
+          </button>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Accessible Lightbox Modal -->
+  <div
+    id="gallery-lightbox"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Vista ampliada de fotografía"
+    data-wa-number={SITE.whatsappNumber}
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-plum-dark/80 p-4 backdrop-blur-sm"
+  >
+    <div class="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-[2rem] border border-lilac/40 bg-white shadow-2xl">
+      <button
+        id="lb-close"
+        type="button"
+        aria-label="Cerrar vista ampliada"
+        class="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-plum shadow-md hover:bg-blush cursor-pointer"
+      >
+        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <div class="relative bg-blush/40 flex items-center justify-center">
+        <img
+          id="lb-image"
+          src=""
+          alt=""
+          class="max-h-[68vh] w-full object-contain bg-cream"
+        />
+        <button
+          id="lb-prev"
+          type="button"
+          aria-label="Foto anterior"
+          class="absolute left-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-plum shadow-md hover:bg-blush cursor-pointer"
+        >
+          ←
+        </button>
+        <button
+          id="lb-next"
+          type="button"
+          aria-label="Foto siguiente"
+          class="absolute right-3 top-1/2 -translate-y-1/2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-plum shadow-md hover:bg-blush cursor-pointer"
+        >
+          →
+        </button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6">
+        <div>
+          <h3 id="lb-title" class="text-xl font-semibold text-plum"></h3>
+          <p id="lb-caption" class="mt-1 text-sm text-muted"></p>
+        </div>
+        <a
+          id="lb-wa"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="shrink-0 inline-flex items-center justify-center rounded-full bg-plum px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-plum-dark"
+        >
+          Quiero algo parecido ♡
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <CustomBanner compact />
+</MainLayout>
+
+<script type="module" src="/scripts/gallery.js"></script>

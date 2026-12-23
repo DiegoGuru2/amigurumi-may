@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+@theme {
+  /* Palette extracted directly from Amigurumi May's floral watercolor logo */
+  --color-cream: #FDFBF9;
+  --color-cream-warm: #F8F3F7;
+  --color-blush: #F9ECFA;
+  --color-blush-deep: #F1D9F4;
+  --color-lilac: #E3CBF1;
+  --color-lavender: #A484D1;
+  --color-lavender-deep: #8663B8;
+  --color-plum: #4A286D;
+  --color-plum-dark: #361B52;
+  --color-plum-soft: #6C4596;
+  --color-sage: #737E3B;
+  --color-sage-dark: #545D29;
+  --color-sage-bg: #EFF3E3;
+  --color-sunflower: #E7B23C;
+  --color-ink: #2E2238;
+  --color-muted: #6C5D7B;
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-script: "Dancing Script", cursive;
+
+  /* Soft boutique shadows */
+  --shadow-card: 0 10px 30px -12px rgba(74, 40, 109, 0.12), 0 2px 8px -2px rgba(74, 40, 109, 0.05);
+  --shadow-card-hover: 0 20px 42px -14px rgba(74, 40, 109, 0.2), 0 4px 12px -4px rgba(74, 40, 109, 0.08);
+  --shadow-pill: 0 8px 24px -8px rgba(74, 40, 109, 0.25);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    color: var(--color-plum);
+    letter-spacing: -0.015em;
+  }
+
+  ::selection {
+    background-color: var(--color-lilac);
+    color: var(--color-plum-dark);
+  }
+}
+
+.font-script {
+  font-family: var(--font-script);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Watercolor lavender-blush wash matching logo.jpeg */
+.bg-watercolor {
+  background:
+    radial-gradient(circle at 12% 20%, rgba(241, 217, 244, 0.85) 0%, rgba(249, 236, 250, 0) 52%),
+    radial-gradient(circle at 88% 18%, rgba(227, 203, 241, 0.65) 0%, rgba(249, 236, 250, 0) 48%),
+    radial-gradient(circle at 75% 88%, rgba(239, 243, 227, 0.7) 0%, rgba(253, 251, 249, 0) 45%),
+    linear-gradient(135deg, #FDF8FE 0%, #F9ECFA 52%, #FDFBF9 100%);
+}
+
+.bg-watercolor-soft {
+  background:
+    radial-gradient(circle at 15% 50%, rgba(241, 217, 244, 0.55) 0%, transparent 55%),
+    radial-gradient(circle at 85% 40%, rgba(227, 203, 241, 0.45) 0%, transparent 50%),
+    #FAF4FC;
+}
+
+/* Subtle stitched crochet accent border */
+.border-stitch {
+  border-style: dashed;
+  border-color: rgba(164, 132, 209, 0.45);
+}
+
+/* Smooth hover lift for cards */
+.card-boutique {
+  background-color: #ffffff;
+  border: 1px solid rgba(227, 203, 241, 0.65);
+  box-shadow: var(--shadow-card);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 280ms ease;
+}
+
+.card-boutique:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(164, 132, 209, 0.75);
+}
+
+/* Subtle floating motion for decorative badges */
+@keyframes gentle-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: gentle-float 5.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-float {
+    animation: none;
+  }
+  .card-boutique,
+  .card-boutique:hover {
+    transition: none;
+    transform: none;
+  }
+}

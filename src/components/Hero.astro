@@ -1,0 +1,163 @@
+---
+import { SITE } from '../lib/site';
+---
+
+<section class="relative overflow-hidden bg-watercolor border-b border-lilac/50">
+  <!-- Subtle botanical SVG flourishes inspired by logo.jpeg -->
+  <svg
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-10 -left-10 h-64 w-64 text-lavender/20"
+    viewBox="0 0 200 200"
+    fill="none"
+  >
+    <path
+      d="M25 165C45 110 85 75 155 45"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <ellipse cx="75" cy="92" rx="20" ry="9" transform="rotate(-35 75 92)" fill="currentColor" />
+    <ellipse cx="115" cy="68" rx="18" ry="8" transform="rotate(-20 115 68)" fill="currentColor" />
+    <ellipse cx="95" cy="118" rx="16" ry="7" transform="rotate(28 95 118)" fill="#737E3B" opacity="0.35" />
+    <circle cx="155" cy="45" r="10" fill="currentColor" opacity="0.55" />
+    <circle cx="143" cy="36" r="6" fill="currentColor" opacity="0.4" />
+  </svg>
+
+  <svg
+    aria-hidden="true"
+    class="pointer-events-none absolute -bottom-12 right-0 h-72 w-72 text-lavender/18"
+    viewBox="0 0 220 220"
+    fill="none"
+  >
+    <path
+      d="M195 190C155 150 130 110 95 45"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <ellipse cx="145" cy="128" rx="22" ry="9" transform="rotate(35 145 128)" fill="currentColor" />
+    <ellipse cx="118" cy="82" rx="18" ry="8" transform="rotate(-30 118 82)" fill="#737E3B" opacity="0.35" />
+    <circle cx="95" cy="45" r="9" fill="currentColor" opacity="0.5" />
+  </svg>
+
+  <div class="relative mx-auto max-w-6xl px-4 sm:px-6 py-12 sm:py-16 lg:py-20">
+    <div class="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <!-- Copy column -->
+      <div class="lg:col-span-6 text-center lg:text-left">
+        <div
+          class="inline-flex items-center gap-2 rounded-full bg-sage-bg/95 border border-sage/20 px-4 py-1.5 text-xs font-bold tracking-wide text-sage-dark"
+        >
+          <svg class="h-3.5 w-3.5 text-sage" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M17 8C8 10 5.9 16.17 3.82 21.34L5.71 22l1-2.3A4.49 4.49 0 0 0 8 20C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/>
+          </svg>
+          <span>Hecho a mano · {SITE.tagline}</span>
+        </div>
+
+        <h1 class="mt-5 text-[34px] sm:text-5xl lg:text-[54px] font-semibold leading-[1.08] text-plum">
+          Pequeñas creaciones,
+          <span class="italic font-medium text-plum-soft">grandes sonrisas.</span>
+        </h1>
+
+        <p class="mt-5 mx-auto lg:mx-0 max-w-xl text-base sm:text-lg leading-relaxed text-muted">
+          Descubre nuestros amigurumis, girasoles eternos y llaveros tejidos a crochet,
+          elaborados puntada a puntada con dedicación, hilo suave y mucho amor.
+        </p>
+
+        <div class="mt-8 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+          <a
+            href="/catalogo"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-plum px-7 py-3.5 text-sm sm:text-base font-bold text-white shadow-[var(--shadow-pill)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-plum-dark"
+          >
+            <span>Explorar catálogo</span>
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </a>
+
+          <a
+            href="/personalizados"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-plum/25 bg-white/85 px-7 py-3.5 text-sm sm:text-base font-bold text-plum backdrop-blur-sm transition-all duration-200 hover:border-plum/50 hover:bg-blush"
+          >
+            <span>Pedir personalizado ♡</span>
+          </a>
+        </div>
+
+        <!-- Subtle craft pillars -->
+        <dl class="mt-9 grid grid-cols-3 gap-3 border-t border-lilac/60 pt-6 max-w-md mx-auto lg:mx-0">
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wider text-plum-soft">Material</dt>
+            <dd class="mt-0.5 text-sm font-semibold text-ink">Algodón suave</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wider text-plum-soft">A tu gusto</dt>
+            <dd class="mt-0.5 text-sm font-semibold text-ink">100% adaptable</dd>
+          </div>
+          <div>
+            <dt class="text-xs font-bold uppercase tracking-wider text-plum-soft">Atención</dt>
+            <dd class="mt-0.5 text-sm font-semibold text-ink">Directo WhatsApp</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Visual showcase column -->
+      <div class="lg:col-span-6 relative pb-6 sm:pb-4 lg:pb-0">
+        <div class="relative mx-auto max-w-lg lg:max-w-none">
+          <!-- Soft lavender halo behind frame -->
+          <div
+            aria-hidden="true"
+            class="absolute -inset-3 rounded-[2rem] bg-gradient-to-tr from-lilac/55 via-blush to-sage-bg/70 blur-xl opacity-85"
+          ></div>
+
+          <div class="relative overflow-hidden rounded-[2rem] border-2 border-white bg-white p-2 shadow-[var(--shadow-card-hover)]">
+            <img
+              src="/images/editorial/hero-amigurumi.jpg"
+              alt="Conejito amigurumi crema con lazo lavanda, girasol tejido en maceta y ovillo lila"
+              width="1200"
+              height="900"
+              loading="eager"
+              fetchpriority="high"
+              class="aspect-[4/3] w-full rounded-[1.5rem] object-cover"
+            />
+          </div>
+
+          <!-- Floating artisan seal -->
+          <div
+            class="animate-float absolute -bottom-5 left-4 sm:-left-5 flex items-center gap-3 rounded-2xl border border-lilac/80 bg-white/95 px-4 py-3 shadow-[var(--shadow-card)] backdrop-blur-md"
+          >
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blush p-1.5">
+              <img
+                src="/logo/logo-mark.png"
+                alt=""
+                width="32"
+                height="32"
+                class="h-full w-full object-contain"
+              />
+            </span>
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-sage-dark">Hecho a mano</p>
+              <p class="text-sm font-bold text-plum">Cada puntada con amor ♡</p>
+            </div>
+          </div>
+
+          <!-- Floating mini real creation pill (top right) -->
+          <a
+            href="/catalogo/conejitos-girasol-en-maceta"
+            class="hidden sm:flex items-center gap-2.5 absolute -top-4 -right-4 rounded-2xl border border-lilac/70 bg-white/95 p-2 pr-4 shadow-[var(--shadow-card)] backdrop-blur-md transition-transform duration-200 hover:scale-105"
+          >
+            <img
+              src="/images/products/conejitos-girasol.jpg"
+              alt="Conejitos girasol en maceta"
+              width="48"
+              height="48"
+              class="h-12 w-12 rounded-xl object-cover"
+            />
+            <div class="leading-tight">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-lavender-deep">Favorito</span>
+              <p class="text-xs font-bold text-plum">Conejito Girasol</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
