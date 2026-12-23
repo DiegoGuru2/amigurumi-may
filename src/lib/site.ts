@@ -10,8 +10,8 @@ export const SITE = {
    */
   whatsappNumber: '593999999999',
   whatsappDisplay: '+593 99 999 9999',
-  instagramHandle: '@amigurumi.may',
-  instagramUrl: 'https://instagram.com/',
+  instagramHandle: '@tejidos_.may',
+  instagramUrl: 'https://www.instagram.com/tejidos_.may/',
   facebookName: 'Amigurumi May',
   facebookUrl: 'https://facebook.com/',
   email: 'hola@amigurumimay.com',
