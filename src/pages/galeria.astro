@@ -64,26 +64,28 @@ const items = getGalleryItems();
             data-caption={item.caption}
             data-image={item.image}
             data-size={item.size ?? ''}
-            class="card-boutique group relative overflow-hidden rounded-3xl text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-plum"
+            class="card-boutique group relative flex h-full flex-col justify-start overflow-hidden rounded-3xl text-left cursor-pointer focus:outline-none focus:ring-2 focus:ring-plum"
           >
-            <div class="overflow-hidden bg-blush/50">
+            <div class="relative w-full overflow-hidden bg-blush/50">
               <img
                 src={item.image}
                 alt={item.title}
                 loading="lazy"
-                class="aspect-[4/4] w-full object-cover transition-transform duration-500 group-hover:scale-106"
+                class="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-106"
               />
+              {item.size && (
+                <span class="absolute top-3 right-3 whitespace-nowrap rounded-full bg-white/92 px-3 py-1 text-[11px] font-bold text-plum shadow-sm backdrop-blur-sm">
+                  {item.size}
+                </span>
+              )}
             </div>
-            <div class="p-4 sm:p-5 bg-white">
-              <div class="flex items-center justify-between gap-2">
-                <h2 class="text-lg font-semibold text-plum">{item.title}</h2>
-                {item.size && (
-                  <span class="rounded-full bg-blush px-2.5 py-0.5 text-[11px] font-bold text-plum-soft">
-                    {item.size}
-                  </span>
-                )}
-              </div>
-              <p class="mt-1 text-xs sm:text-sm text-muted line-clamp-2">{item.caption}</p>
+            <div class="flex w-full flex-1 flex-col p-5 bg-white">
+              <h2 class="text-lg font-semibold leading-snug text-plum line-clamp-1">
+                {item.title}
+              </h2>
+              <p class="mt-1.5 text-xs sm:text-sm leading-relaxed text-muted line-clamp-2">
+                {item.caption}
+              </p>
             </div>
           </button>
         ))
