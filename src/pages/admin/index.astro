@@ -1,0 +1,179 @@
+---
+import type { RowDataPacket } from 'mysql2/promise';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { isCloudinaryConfigured } from '../../lib/server/cloudinary';
+import { dbQuery, isDatabaseConfigured } from '../../lib/server/db';
+
+const admin = Astro.locals.admin!;
+
+interface CountRow extends RowDataPacket {
+  cnt: number;
+}
+interface OrderSummaryRow extends RowDataPacket {
+  id: string;
+  customer_name: string;
+  request_type: string;
+  status: string;
+  source: string;
+  created_at: Date;
+}
+
+const [prodCount, catCount, galCount, pendingOrders, userCount, recentOrders] = await Promise.all([
+  dbQuery<CountRow>('SELECT COUNT(*) AS cnt FROM products'),
+  dbQuery<CountRow>('SELECT COUNT(*) AS cnt FROM categories'),
+  dbQuery<CountRow>('SELECT COUNT(*) AS cnt FROM gallery_items'),
+  dbQuery<CountRow>("SELECT COUNT(*) AS cnt FROM orders WHERE status = 'pendiente'"),
+  dbQuery<CountRow>('SELECT COUNT(*) AS cnt FROM admins WHERE is_active = 1'),
+  dbQuery<OrderSummaryRow>(
+    `SELECT id, customer_name, request_type, status, source, created_at
+     FROM orders
+     ORDER BY created_at DESC
+     LIMIT 6`,
+  ),
+]);
+
+const stats = [
+  { label: 'Productos en catálogo', value: prodCount[0]?.cnt ?? 0, href: '/admin/productos' },
+  { label: 'Fotos en galería', value: galCount[0]?.cnt ?? 0, href: '/admin/galeria' },
+  { label: 'Pedidos pendientes', value: pendingOrders[0]?.cnt ?? 0, href: '/admin/pedidos' },
+  { label: 'Categorías activas', value: catCount[0]?.cnt ?? 0, href: '/admin/categorias' },
+];
+---
+
+<AdminLayout title="Resumen" admin={admin} currentPath="/admin">
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <span class="text-xs font-bold uppercase tracking-[0.18em] text-lavender-deep">
+        Bienvenida / Bienvenido
+      </span>
+      <h1 class="mt-1 text-3xl sm:text-4xl font-semibold text-plum">
+        Hola, {admin.fullName}
+      </h1>
+      <p class="mt-1 text-sm text-muted">
+        Rol activo: <strong class="text-plum">{admin.roleName}</strong> · Todos los cambios se reflejan al instante en la tienda.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap gap-2.5">
+      <a
+        href="/admin/productos"
+        class="rounded-full bg-plum px-5 py-2.5 text-xs sm:text-sm font-bold text-white hover:bg-plum-dark"
+      >
+        + Nuevo producto
+      </a>
+      <a
+        href="/admin/galeria"
+        class="rounded-full border border-lilac bg-white px-5 py-2.5 text-xs sm:text-sm font-bold text-plum hover:bg-blush"
+      >
+        + Subir a galería
+      </a>
+    </div>
+  </div>
+
+  <!-- Stats grid -->
+  <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    {
+      stats.map((s) => (
+        <a
+          href={s.href}
+          class="card-boutique rounded-3xl p-5 flex flex-col justify-between"
+        >
+          <span class="text-xs font-bold uppercase tracking-wider text-muted">{s.label}</span>
+          <span class="mt-3 font-display text-4xl font-semibold text-plum">{s.value}</span>
+        </a>
+      ))
+    }
+  </div>
+
+  <!-- System health + Recent orders -->
+  <div class="mt-8 grid gap-6 lg:grid-cols-12">
+    <div class="lg:col-span-7 rounded-3xl border border-lilac/70 bg-white p-6 shadow-[var(--shadow-card)]">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-semibold text-plum">Solicitudes recientes</h2>
+        <a href="/admin/pedidos" class="text-xs font-bold text-plum hover:underline">
+          Ver todos →
+        </a>
+      </div>
+
+      {
+        recentOrders.length === 0 ? (
+          <p class="mt-5 rounded-2xl bg-cream p-5 text-sm text-muted">
+            Aún no hay pedidos registrados desde los formularios públicos. Cada consulta enviada en
+            <strong> Personalizados</strong> o <strong>Contacto</strong> aparecerá aquí automáticamente.
+          </p>
+        ) : (
+          <div class="mt-4 overflow-x-auto">
+            <table class="w-full text-left text-sm">
+              <thead>
+                <tr class="border-b border-lilac/50 text-xs uppercase text-muted">
+                  <th class="py-2.5 pr-3">Cliente</th>
+                  <th class="py-2.5 pr-3">Tipo</th>
+                  <th class="py-2.5 pr-3">Estado</th>
+                  <th class="py-2.5">Origen</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-lilac/30">
+                {recentOrders.map((ord) => (
+                  <tr>
+                    <td class="py-3 pr-3 font-bold text-plum">{ord.customer_name}</td>
+                    <td class="py-3 pr-3 text-muted">{ord.request_type}</td>
+                    <td class="py-3 pr-3">
+                      <span class="rounded-full bg-blush px-2.5 py-0.5 text-xs font-bold text-plum capitalize">
+                        {ord.status.replace('_', ' ')}
+                      </span>
+                    </td>
+                    <td class="py-3 text-xs text-muted capitalize">{ord.source}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="lg:col-span-5 space-y-4">
+      <div class="rounded-3xl border border-lilac/70 bg-white p-6 shadow-[var(--shadow-card)]">
+        <h2 class="text-xl font-semibold text-plum">Estado de infraestructura</h2>
+        <ul class="mt-4 space-y-3 text-sm">
+          <li class="flex items-center justify-between rounded-2xl bg-cream px-4 py-3">
+            <span class="font-semibold text-ink">Base de datos TiDB Cloud</span>
+            <span class="rounded-full bg-sage-bg px-3 py-0.5 text-xs font-bold text-sage-dark">
+              {isDatabaseConfigured() ? 'Conectada (TLS)' : 'Pendiente'}
+            </span>
+          </li>
+          <li class="flex items-center justify-between rounded-2xl bg-cream px-4 py-3">
+            <span class="font-semibold text-ink">Almacenamiento Cloudinary</span>
+            <span
+              class:list={[
+                'rounded-full px-3 py-0.5 text-xs font-bold',
+                isCloudinaryConfigured()
+                  ? 'bg-sage-bg text-sage-dark'
+                  : 'bg-amber-100 text-amber-800',
+              ]}
+            >
+              {isCloudinaryConfigured() ? 'Activo' : 'Sin configurar'}
+            </span>
+          </li>
+          <li class="flex items-center justify-between rounded-2xl bg-cream px-4 py-3">
+            <span class="font-semibold text-ink">Administradores activos</span>
+            <span class="rounded-full bg-blush px-3 py-0.5 text-xs font-bold text-plum">
+              {userCount[0]?.cnt ?? 0}
+            </span>
+          </li>
+        </ul>
+      </div>
+
+      <div class="rounded-3xl border border-lilac/70 bg-watercolor-soft p-6">
+        <h3 class="text-lg font-semibold text-plum">Seguridad activa</h3>
+        <p class="mt-2 text-xs leading-relaxed text-muted">
+          Consultas SQL 100% parametrizadas (anti-SQLi), validación Zod estricta, protección CSRF,
+          CSP sin scripts inline, contraseñas con <strong>scrypt</strong> y bloqueo ante fuerza bruta.
+        </p>
+        <a href="/admin/seguridad" class="mt-3 inline-block text-xs font-bold text-plum hover:underline">
+          Ver registro de auditoría →
+        </a>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

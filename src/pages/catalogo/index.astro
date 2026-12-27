@@ -2,10 +2,10 @@
 import MainLayout from '../../layouts/MainLayout.astro';
 import ProductGrid from '../../components/ProductGrid.astro';
 import CustomBanner from '../../components/CustomBanner.astro';
-import { getCategories, getProducts } from '../../lib/products';
+import { fetchCategories, fetchProducts } from '../../lib/server/catalog-service';
 
-const categories = getCategories();
-const products = getProducts();
+const [categories, allProducts] = await Promise.all([fetchCategories(), fetchProducts()]);
+const products = allProducts.filter((p) => p.available);
 ---
 
 <MainLayout

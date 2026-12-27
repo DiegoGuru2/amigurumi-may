@@ -1,0 +1,100 @@
+---
+import '../../styles/global.css';
+import { isDatabaseConfigured } from '../../lib/server/db';
+import { SITE } from '../../lib/site';
+
+const dbReady = isDatabaseConfigured();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Fraunces:opsz,wght@9..144,500..700&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>Acceso Administrador | {SITE.name}</title>
+  </head>
+  <body class="bg-watercolor min-h-screen flex items-center justify-center p-4 text-ink antialiased">
+    <div class="w-full max-w-md rounded-[2rem] border border-lilac/80 bg-white/95 p-7 sm:p-9 shadow-[var(--shadow-card-hover)]">
+      <div class="text-center">
+        <img
+          src="/logo/logo-amigurumi.png"
+          alt={`Logo ${SITE.name}`}
+          width="96"
+          height="96"
+          class="mx-auto h-24 w-24 rounded-full object-contain shadow-sm ring-2 ring-lilac/50"
+        />
+        <h1 class="mt-4 text-3xl font-semibold text-plum">Panel Administrativo</h1>
+        <p class="mt-1 text-sm text-muted">Acceso seguro para gestión de catálogo y pedidos</p>
+      </div>
+
+      {
+        !dbReady && (
+          <div class="mt-5 rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs text-amber-900">
+            La base de datos TiDB aún no tiene credenciales configuradas en el servidor.
+          </div>
+        )
+      }
+
+      <form id="admin-login-form" class="mt-6 space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-plum">
+            Correo electrónico
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="username"
+            required
+            maxlength="190"
+            placeholder="tu-correo@ejemplo.com"
+            class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-plum">
+            Contraseña
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            required
+            maxlength="128"
+            placeholder="••••••••••••"
+            class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-4 py-3 text-sm text-ink focus:border-plum focus:bg-white focus:outline-none focus:ring-2 focus:ring-lilac/60"
+          />
+        </div>
+
+        <p
+          id="login-error"
+          role="alert"
+          class="hidden rounded-2xl border border-red-200 bg-red-50 px-4 py-2.5 text-xs font-bold text-red-700"
+        ></p>
+
+        <button
+          id="login-submit"
+          type="submit"
+          class="w-full rounded-full bg-plum px-6 py-3.5 text-sm font-bold text-white shadow-[var(--shadow-pill)] transition-all hover:bg-plum-dark cursor-pointer disabled:opacity-60"
+        >
+          Iniciar sesión segura
+        </button>
+      </form>
+
+      <div class="mt-6 flex items-center justify-between border-t border-lilac/50 pt-4 text-xs text-muted">
+        <span>Protegido con scrypt + CSRF + Rate Limit</span>
+        <a href="/" class="font-bold text-plum hover:underline">Volver a la tienda</a>
+      </div>
+    </div>
+
+    <script type="module" src="/scripts/admin-login.js"></script>
+  </body>
+</html>

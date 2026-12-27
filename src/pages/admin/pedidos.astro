@@ -1,0 +1,126 @@
+---
+import type { RowDataPacket } from 'mysql2/promise';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { dbQuery } from '../../lib/server/db';
+
+const admin = Astro.locals.admin!;
+
+interface OrderRow extends RowDataPacket {
+  id: string;
+  customer_name: string;
+  customer_phone: string | null;
+  source: string;
+  request_type: string;
+  reference_product: string | null;
+  size_preference: string | null;
+  colors: string | null;
+  desired_date: string | null;
+  notes: string | null;
+  status: string;
+  total_price: string | number | null;
+  created_at: Date;
+}
+
+const orders = await dbQuery<OrderRow>(
+  `SELECT id, customer_name, customer_phone, source, request_type, reference_product,
+          size_preference, colors, desired_date, notes, status, total_price, created_at
+   FROM orders
+   ORDER BY created_at DESC
+   LIMIT 100`,
+);
+
+const statuses = ['pendiente', 'cotizado', 'en_proceso', 'entregado', 'cancelado'];
+---
+
+<AdminLayout title="Pedidos y Solicitudes" admin={admin} currentPath="/admin/pedidos">
+  <div>
+    <h1 class="text-3xl font-semibold text-plum">Pedidos y Solicitudes</h1>
+    <p class="mt-1 text-sm text-muted">
+      Todas las solicitudes enviadas desde Personalizados y Contacto se guardan automáticamente aquí.
+    </p>
+  </div>
+
+  <p id="orders-feedback" class="hidden mt-4 rounded-2xl px-4 py-2.5 text-xs font-bold"></p>
+
+  <section class="mt-6 space-y-4">
+    {
+      orders.length === 0 ? (
+        <div class="rounded-3xl border border-lilac/70 bg-white p-8 text-center text-sm text-muted">
+          No hay solicitudes registradas todavía.
+        </div>
+      ) : (
+        orders.map((o) => (
+          <article class="rounded-3xl border border-lilac/70 bg-white p-5 sm:p-6 shadow-[var(--shadow-card)]">
+            <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h2 class="text-lg font-semibold text-plum">{o.customer_name}</h2>
+                  <span class="rounded-full bg-blush px-2.5 py-0.5 text-[11px] font-bold text-plum uppercase">
+                    {o.source}
+                  </span>
+                  <span class="text-xs text-muted">
+                    {new Date(o.created_at).toLocaleString('es-EC')}
+                  </span>
+                </div>
+                <p class="text-sm font-semibold text-ink">
+                  {o.request_type}
+                  {o.reference_product ? ` · Ref: ${o.reference_product}` : ''}
+                </p>
+                <div class="flex flex-wrap gap-3 text-xs text-muted">
+                  {o.size_preference && <span>Tamaño: <strong>{o.size_preference}</strong></span>}
+                  {o.colors && <span>Colores: <strong>{o.colors}</strong></span>}
+                  {o.desired_date && <span>Fecha ideal: <strong>{o.desired_date}</strong></span>}
+                </div>
+                {o.notes && (
+                  <p class="mt-2 rounded-2xl bg-cream p-3 text-xs leading-relaxed text-ink/85">
+                    {o.notes}
+                  </p>
+                )}
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5 lg:justify-end shrink-0">
+                <select
+                  data-order-status={o.id}
+                  class="rounded-full border border-lilac bg-cream px-3.5 py-2 text-xs font-bold text-plum"
+                >
+                  {statuses.map((st) => (
+                    <option value={st} selected={o.status === st}>
+                      {st.replace('_', ' ')}
+                    </option>
+                  ))}
+                </select>
+
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="Total $"
+                  value={o.total_price ?? ''}
+                  data-order-price={o.id}
+                  class="w-24 rounded-full border border-lilac bg-cream px-3 py-2 text-xs font-bold text-plum"
+                />
+
+                <button
+                  type="button"
+                  data-save-order={o.id}
+                  class="rounded-full bg-plum px-4 py-2 text-xs font-bold text-white hover:bg-plum-dark cursor-pointer"
+                >
+                  Guardar
+                </button>
+                <button
+                  type="button"
+                  data-delete-order={o.id}
+                  class="rounded-full border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700 hover:bg-red-100 cursor-pointer"
+                >
+                  Borrar
+                </button>
+              </div>
+            </div>
+          </article>
+        ))
+      )
+    }
+  </section>
+
+  <script type="module" src="/scripts/admin-orders.js"></script>
+</AdminLayout>

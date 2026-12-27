@@ -10,13 +10,18 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
+    "db:setup": "node scripts/setup-db.mjs",
     "astro": "astro"
   },
   "dependencies": {
     "@astrojs/check": "^0.9.12",
+    "@astrojs/vercel": "10.0.8",
     "@tailwindcss/vite": "4.2.1",
     "astro": "^6.4.8",
+    "dotenv": "18.0.10",
+    "mysql2": "3.27.0",
     "tailwindcss": "4.2.1",
-    "typescript": "^6.0.3"
+    "typescript": "^6.0.3",
+    "zod": "4.6.7"
   }
 }

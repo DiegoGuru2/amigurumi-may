@@ -5,16 +5,22 @@ import ProductGrid from '../components/ProductGrid.astro';
 import CategoryCard from '../components/CategoryCard.astro';
 import CustomBanner from '../components/CustomBanner.astro';
 import {
-  getCategories,
-  getCategoryCounts,
-  getFeaturedProducts,
-  getGalleryItems,
-} from '../lib/products';
+  computeCategoryCounts,
+  fetchCategories,
+  fetchFeaturedProducts,
+  fetchGalleryItems,
+  fetchProducts,
+} from '../lib/server/catalog-service';
 
-const featuredProducts = getFeaturedProducts();
-const categories = getCategories();
-const categoryCounts = getCategoryCounts();
-const galleryPreview = getGalleryItems().slice(0, 4);
+const [featuredProducts, categories, allProducts, allGallery] = await Promise.all([
+  fetchFeaturedProducts(),
+  fetchCategories(),
+  fetchProducts(),
+  fetchGalleryItems(),
+]);
+const availableFeatured = featuredProducts.filter((p) => p.available).slice(0, 4);
+const categoryCounts = computeCategoryCounts(allProducts.filter((p) => p.available), categories);
+const galleryPreview = allGallery.slice(0, 4);
 
 const steps = [
   {
@@ -72,7 +78,7 @@ const steps = [
     </div>
 
     <div class="mt-9">
-      <ProductGrid products={featuredProducts} columns={4} />
+      <ProductGrid products={availableFeatured} columns={4} />
     </div>
   </section>
 

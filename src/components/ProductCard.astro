@@ -1,6 +1,6 @@
 ---
 import type { Product } from '../lib/database';
-import { getCategoryBySlug } from '../lib/products';
+import { fetchCategories } from '../lib/server/catalog-service';
 import { buildWhatsAppUrl, formatPrice } from '../lib/site';
 
 interface Props {
@@ -9,7 +9,8 @@ interface Props {
 
 const { product } = Astro.props;
 const primaryImage = product.images[0];
-const category = getCategoryBySlug(product.category);
+const categories = await fetchCategories();
+const category = categories.find((c) => c.slug === product.category);
 const priceLabel = formatPrice(product.price);
 const waHref = buildWhatsAppUrl(
   `¡Hola Amigurumi May! Me interesa "${product.name}" (${category?.name ?? 'Catálogo'}). ¿Me puedes dar información de precio y disponibilidad?`,

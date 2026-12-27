@@ -1,8 +1,8 @@
 ---
 import { SITE, buildWhatsAppUrl } from '../lib/site';
-import { getCategories } from '../lib/products';
+import { fetchCategories } from '../lib/server/catalog-service';
 
-const categories = getCategories();
+const categories = await fetchCategories();
 const year = new Date().getFullYear();
 const whatsappLink = buildWhatsAppUrl('¡Hola Amigurumi May! Quisiera hacer una consulta sobre sus tejidos.');
 ---

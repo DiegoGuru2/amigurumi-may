@@ -1,0 +1,92 @@
+---
+import type { RowDataPacket } from 'mysql2/promise';
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { dbQuery } from '../../lib/server/db';
+
+const admin = Astro.locals.admin!;
+
+interface AuditRow extends RowDataPacket {
+  id: string;
+  admin_email: string | null;
+  action: string;
+  entity_type: string | null;
+  details: string | null;
+  created_at: Date;
+}
+
+const logs = await dbQuery<AuditRow>(
+  `SELECT id, admin_email, action, entity_type, details, created_at
+   FROM audit_logs
+   ORDER BY created_at DESC
+   LIMIT 60`,
+);
+---
+
+<AdminLayout title="Seguridad y Auditoría" admin={admin} currentPath="/admin/seguridad">
+  <div>
+    <h1 class="text-3xl font-semibold text-plum">Seguridad y Auditoría</h1>
+    <p class="mt-1 text-sm text-muted">
+      Historial de accesos y cambios administrativos registrados en TiDB Cloud.
+    </p>
+  </div>
+
+  <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 text-xs">
+    <div class="rounded-2xl border border-lilac/60 bg-white p-4">
+      <p class="font-bold text-sage-dark uppercase">Anti-SQL Injection</p>
+      <p class="mt-1 text-muted">Prepared statements (`?`) y `multipleStatements: false` en TiDB.</p>
+    </div>
+    <div class="rounded-2xl border border-lilac/60 bg-white p-4">
+      <p class="font-bold text-sage-dark uppercase">Validación & Honeypot</p>
+      <p class="mt-1 text-muted">Esquemas Zod estrictos, límites de longitud y rate-limit en BD.</p>
+    </div>
+    <div class="rounded-2xl border border-lilac/60 bg-white p-4">
+      <p class="font-bold text-sage-dark uppercase">Sesiones & CSRF</p>
+      <p class="mt-1 text-muted">Cookies `HttpOnly`, hashes `scrypt`, token CSRF y verificación Origin.</p>
+    </div>
+    <div class="rounded-2xl border border-lilac/60 bg-white p-4">
+      <p class="font-bold text-sage-dark uppercase">Subidas seguras</p>
+      <p class="mt-1 text-muted">Firmadas en servidor a Cloudinary con verificación magic-bytes.</p>
+    </div>
+  </div>
+
+  <section class="mt-6 rounded-3xl border border-lilac/70 bg-white shadow-[var(--shadow-card)] overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm">
+        <thead class="bg-blush/55 text-xs uppercase text-plum">
+          <tr>
+            <th class="px-5 py-3">Fecha</th>
+            <th class="px-4 py-3">Usuario</th>
+            <th class="px-4 py-3">Acción</th>
+            <th class="px-5 py-3">Detalle</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-lilac/35">
+          {
+            logs.length === 0 ? (
+              <tr>
+                <td colspan="4" class="px-5 py-6 text-center text-muted">
+                  Sin eventos registrados aún.
+                </td>
+              </tr>
+            ) : (
+              logs.map((log) => (
+                <tr>
+                  <td class="px-5 py-3 whitespace-nowrap text-muted">
+                    {new Date(log.created_at).toLocaleString('es-EC')}
+                  </td>
+                  <td class="px-4 py-3 font-semibold text-plum">{log.admin_email ?? 'Sistema'}</td>
+                  <td class="px-4 py-3">
+                    <span class="rounded-full bg-blush px-2.5 py-0.5 text-[11px] font-bold text-plum">
+                      {log.action}
+                    </span>
+                  </td>
+                  <td class="px-5 py-3 text-muted">{log.details ?? '—'}</td>
+                </tr>
+              ))
+            )
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</AdminLayout>

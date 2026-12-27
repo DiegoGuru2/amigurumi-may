@@ -1,11 +1,10 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
 import CustomBanner from '../components/CustomBanner.astro';
-import { getCategories, getGalleryItems } from '../lib/products';
+import { fetchCategories, fetchGalleryItems } from '../lib/server/catalog-service';
 import { SITE } from '../lib/site';
 
-const categories = getCategories();
-const items = getGalleryItems();
+const [categories, items] = await Promise.all([fetchCategories(), fetchGalleryItems()]);
 ---
 
 <MainLayout

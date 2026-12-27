@@ -5,6 +5,7 @@ const sizeSelect = document.getElementById('cust-size');
 const dateInput = document.getElementById('cust-date');
 const refInput = document.getElementById('cust-ref');
 const notesInput = document.getElementById('cust-notes');
+const honeypotInput = document.getElementById('cust-website');
 const previewEl = document.getElementById('wa-preview');
 const colorButtons = Array.from(document.querySelectorAll('[data-color-chip]'));
 
@@ -70,11 +71,35 @@ colorButtons.forEach((btn) => {
   el?.addEventListener('change', updatePreview);
 });
 
-form?.addEventListener('submit', (e) => {
+form?.addEventListener('submit', async (e) => {
   e.preventDefault();
   const waNumber = (form.dataset.waNumber ?? '').replace(/\D/g, '');
   if (!/^\d{8,15}$/.test(waNumber)) return;
-  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(buildMessage())}`;
+
+  const message = buildMessage();
+  const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(message)}`;
+
+  // Save safely into TiDB orders table via hardened API (best-effort without blocking WhatsApp)
+  try {
+    await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        customerName: safeText(nameInput, 120) || 'Cliente Web',
+        source: 'personalizados',
+        requestType: safeText(typeSelect, 80) || 'Pedido personalizado',
+        referenceProduct: safeText(refInput, 160),
+        sizePreference: safeText(sizeSelect, 80),
+        colors: Array.from(selectedColors).join(', '),
+        desiredDate: safeText(dateInput, 30),
+        notes: safeText(notesInput, 1500),
+        website: safeText(honeypotInput, 50),
+      }),
+    });
+  } catch {
+    // Still let customer continue to WhatsApp
+  }
+
   window.open(url, '_blank', 'noopener,noreferrer');
 });
 
