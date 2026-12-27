@@ -20,7 +20,7 @@ const [product, categories, allProducts] = await Promise.all([
 ]);
 
 if (!product) {
-  return new Response('Producto no encontrado', { status: 404 });
+  return Astro.rewrite('/404');
 }
 
 const category = categories.find((c) => c.slug === product.category);

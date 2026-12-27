@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import type { RowDataPacket } from 'mysql2/promise';
 import { requireApiAdmin } from '../../../../lib/server/auth';
 import { dbExecute, dbQuery } from '../../../../lib/server/db';
-import { getClientIpHash, writeAuditLog } from '../../../../lib/server/security';
+import { getClientIpHash, readSafeJson, writeAuditLog } from '../../../../lib/server/security';
 import { orderUpdateSchema } from '../../../../lib/server/validation';
 
 function json(body: unknown, status = 200): Response {
@@ -19,14 +19,12 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
   const id = (params.id ?? '').trim();
   if (!id || id.length > 36) return json({ error: 'ID inválido.' }, 400);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: 'JSON inválido.' }, 400);
+  const bodyRes = await readSafeJson(request, 16 * 1024);
+  if (!bodyRes.ok) {
+    return json({ error: bodyRes.error }, bodyRes.status);
   }
 
-  const parsed = orderUpdateSchema.safeParse(body);
+  const parsed = orderUpdateSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return json({ error: parsed.error.issues[0]?.message || 'Datos inválidos.' }, 400);
   }

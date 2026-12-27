@@ -3,7 +3,7 @@ import type { RowDataPacket } from 'mysql2/promise';
 import { requireApiAdmin } from '../../../lib/server/auth';
 import { fetchCategories } from '../../../lib/server/catalog-service';
 import { dbExecute, dbQuery } from '../../../lib/server/db';
-import { getClientIpHash, randomId, slugify, writeAuditLog } from '../../../lib/server/security';
+import { getClientIpHash, randomId, readSafeJson, slugify, writeAuditLog } from '../../../lib/server/security';
 import { categorySchema } from '../../../lib/server/validation';
 
 function json(body: unknown, status = 200): Response {
@@ -24,14 +24,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const auth = await requireApiAdmin(request, cookies, 'manage_categories', true);
   if ('errorResponse' in auth) return auth.errorResponse;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: 'JSON inválido.' }, 400);
+  const bodyRes = await readSafeJson(request, 16 * 1024);
+  if (!bodyRes.ok) {
+    return json({ error: bodyRes.error }, bodyRes.status);
   }
 
-  const parsed = categorySchema.safeParse(body);
+  const parsed = categorySchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return json({ error: parsed.error.issues[0]?.message || 'Datos inválidos.' }, 400);
   }

@@ -72,6 +72,8 @@ export async function createAdminSession(
   const ipHash = getClientIpHash(request);
   const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 255);
 
+  await dbExecute('DELETE FROM admin_sessions WHERE expires_at <= NOW()');
+
   await dbExecute(
     `INSERT INTO admin_sessions (id, admin_id, token_hash, csrf_token, ip_hash, user_agent, expires_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,

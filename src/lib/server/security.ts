@@ -4,6 +4,38 @@ import { dbExecute, dbQuery, isDatabaseConfigured } from './db';
 
 const SCRYPT_KEYLEN = 64;
 const SCRYPT_PARAMS = { N: 16384, r: 8, p: 1 } as const;
+const MAX_JSON_BODY_BYTES = 64 * 1024; // 64 KB cap against payload DoS
+
+// Pre-computed dummy scrypt hash to keep login response timing constant for unknown emails
+const DUMMY_SCRYPT_HASH =
+  'scrypt$0123456789abcdef0123456789abcdef$' +
+  crypto.scryptSync('amigurumi-dummy-constant-time', '0123456789abcdef0123456789abcdef', SCRYPT_KEYLEN, SCRYPT_PARAMS).toString('hex');
+
+export function verifyDummyPassword(password: string): void {
+  verifyPassword(password, DUMMY_SCRYPT_HASH);
+}
+
+/**
+ * Safely parses JSON bodies with a strict byte-size cap to prevent DoS attacks.
+ */
+export async function readSafeJson(
+  request: Request,
+  maxBytes = MAX_JSON_BODY_BYTES,
+): Promise<{ ok: true; data: unknown } | { ok: false; status: number; error: string }> {
+  const contentLength = Number(request.headers.get('content-length') || 0);
+  if (Number.isFinite(contentLength) && contentLength > maxBytes) {
+    return { ok: false, status: 413, error: 'Solicitud demasiado grande.' };
+  }
+  const raw = await request.text();
+  if (Buffer.byteLength(raw, 'utf8') > maxBytes) {
+    return { ok: false, status: 413, error: 'Solicitud demasiado grande.' };
+  }
+  try {
+    return { ok: true, data: JSON.parse(raw) };
+  } catch {
+    return { ok: false, status: 400, error: 'Formato JSON inválido.' };
+  }
+}
 
 export function randomId(): string {
   return crypto.randomUUID();

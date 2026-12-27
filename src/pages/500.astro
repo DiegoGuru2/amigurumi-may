@@ -1,0 +1,51 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { SITE } from '../lib/site';
+
+Astro.response.status = 500;
+---
+
+<MainLayout
+  title="Error temporal"
+  description={`Ocurrió un inconveniente temporal en ${SITE.name}.`}
+  currentPath="/500"
+>
+  <section class="bg-watercolor py-16 sm:py-24">
+    <div class="mx-auto max-w-xl px-4 sm:px-6 text-center">
+      <div
+        class="mx-auto flex h-24 w-24 items-center justify-center rounded-full border border-lilac bg-white p-4 shadow-[var(--shadow-card)]"
+      >
+        <img
+          src="/logo/logo-mark.png"
+          alt=""
+          width="64"
+          height="64"
+          class="h-full w-full object-contain"
+        />
+      </div>
+
+      <h1 class="mt-6 text-3xl sm:text-4xl font-semibold text-plum">
+        Algo salió mal por un momento
+      </h1>
+
+      <p class="mt-3 text-sm sm:text-base text-muted leading-relaxed">
+        No pudimos completar esta solicitud en este instante. Intenta recargar la página o vuelve al inicio.
+      </p>
+
+      <div class="mt-7 flex flex-col sm:flex-row items-center justify-center gap-3">
+        <a
+          href="/"
+          class="w-full sm:w-auto rounded-full bg-plum px-7 py-3 text-sm font-bold text-white hover:bg-plum-dark"
+        >
+          Volver al inicio
+        </a>
+        <a
+          href="/contacto"
+          class="w-full sm:w-auto rounded-full border border-lilac bg-white px-7 py-3 text-sm font-bold text-plum hover:bg-blush"
+        >
+          Ir a contacto
+        </a>
+      </div>
+    </div>
+  </section>
+</MainLayout>

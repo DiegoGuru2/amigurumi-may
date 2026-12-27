@@ -3,7 +3,7 @@ import type { RowDataPacket } from 'mysql2/promise';
 import { hasPermission, requireApiAdmin } from '../../../../lib/server/auth';
 import { destroyCloudinaryImage } from '../../../../lib/server/cloudinary';
 import { dbExecute, dbQuery, dbTransaction } from '../../../../lib/server/db';
-import { getClientIpHash, randomId, slugify, writeAuditLog } from '../../../../lib/server/security';
+import { getClientIpHash, randomId, readSafeJson, slugify, writeAuditLog } from '../../../../lib/server/security';
 import { productSchema } from '../../../../lib/server/validation';
 
 interface OldImageRow extends RowDataPacket {
@@ -32,14 +32,12 @@ export const PUT: APIRoute = async ({ params, request, cookies }) => {
     return json({ error: 'ID de producto inválido.' }, 400);
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: 'JSON inválido.' }, 400);
+  const bodyRes = await readSafeJson(request);
+  if (!bodyRes.ok) {
+    return json({ error: bodyRes.error }, bodyRes.status);
   }
 
-  const parsed = productSchema.safeParse(body);
+  const parsed = productSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return json({ error: parsed.error.issues[0]?.message || 'Datos inválidos.' }, 400);
   }

@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import type { RowDataPacket } from 'mysql2/promise';
 import { requireApiAdmin } from '../../../../lib/server/auth';
 import { dbExecute, dbQuery } from '../../../../lib/server/db';
-import { getClientIpHash, hashPassword, writeAuditLog } from '../../../../lib/server/security';
+import { getClientIpHash, hashPassword, readSafeJson, writeAuditLog } from '../../../../lib/server/security';
 import { updateAdminSchema } from '../../../../lib/server/validation';
 
 interface TargetAdminRow extends RowDataPacket {
@@ -35,14 +35,12 @@ export const PATCH: APIRoute = async ({ params, request, cookies }) => {
   const targetId = (params.id ?? '').trim();
   if (!targetId || targetId.length > 36) return json({ error: 'ID inválido.' }, 400);
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: 'JSON inválido.' }, 400);
+  const bodyRes = await readSafeJson(request, 16 * 1024);
+  if (!bodyRes.ok) {
+    return json({ error: bodyRes.error }, bodyRes.status);
   }
 
-  const parsed = updateAdminSchema.safeParse(body);
+  const parsed = updateAdminSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return json({ error: parsed.error.issues[0]?.message || 'Datos inválidos.' }, 400);
   }

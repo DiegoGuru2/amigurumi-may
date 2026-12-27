@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import type { RowDataPacket } from 'mysql2/promise';
 import { requireApiAdmin } from '../../../lib/server/auth';
 import { dbExecute, dbQuery } from '../../../lib/server/db';
-import { getClientIpHash, hashPassword, randomId, writeAuditLog } from '../../../lib/server/security';
+import { getClientIpHash, hashPassword, randomId, readSafeJson, writeAuditLog } from '../../../lib/server/security';
 import { createAdminSchema } from '../../../lib/server/validation';
 
 interface RoleRow extends RowDataPacket {
@@ -22,14 +22,12 @@ export const POST: APIRoute = async ({ request, cookies }) => {
   const auth = await requireApiAdmin(request, cookies, 'manage_users', true);
   if ('errorResponse' in auth) return auth.errorResponse;
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return json({ error: 'JSON inválido.' }, 400);
+  const bodyRes = await readSafeJson(request, 16 * 1024);
+  if (!bodyRes.ok) {
+    return json({ error: bodyRes.error }, bodyRes.status);
   }
 
-  const parsed = createAdminSchema.safeParse(body);
+  const parsed = createAdminSchema.safeParse(bodyRes.data);
   if (!parsed.success) {
     return json({ error: parsed.error.issues[0]?.message || 'Datos inválidos.' }, 400);
   }

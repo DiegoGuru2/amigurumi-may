@@ -1,5 +1,14 @@
 import { defineMiddleware } from 'astro:middleware';
-import { getAdminSession } from './lib/server/auth';
+import { getAdminSession, hasPermission, type PermissionKey } from './lib/server/auth';
+
+const ADMIN_ROUTE_PERMISSIONS: Array<{ prefix: string; perm: PermissionKey }> = [
+  { prefix: '/admin/productos', perm: 'manage_products' },
+  { prefix: '/admin/galeria', perm: 'manage_gallery' },
+  { prefix: '/admin/categorias', perm: 'manage_categories' },
+  { prefix: '/admin/pedidos', perm: 'manage_orders' },
+  { prefix: '/admin/usuarios', perm: 'manage_users' },
+  { prefix: '/admin/seguridad', perm: 'view_audit_logs' },
+];
 
 const CSP_POLICY = [
   "default-src 'self'",
@@ -17,11 +26,15 @@ const CSP_POLICY = [
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
 
-  // Guard all /admin/* pages except /admin/login
+  // Guard all /admin/* pages except /admin/login + enforce route-level RBAC
   if (pathname.startsWith('/admin') && pathname !== '/admin/login') {
     const session = await getAdminSession(context.cookies);
     if (!session) {
       return context.redirect('/admin/login');
+    }
+    const matchedGuard = ADMIN_ROUTE_PERMISSIONS.find((r) => pathname.startsWith(r.prefix));
+    if (matchedGuard && !hasPermission(session, matchedGuard.perm)) {
+      return context.redirect('/admin');
     }
     context.locals.admin = session;
   } else if (pathname === '/admin/login') {
@@ -31,7 +44,22 @@ export const onRequest = defineMiddleware(async (context, next) => {
     }
   }
 
-  const response = await next();
+  let response: Response;
+  try {
+    response = await next();
+  } catch {
+    if (pathname.startsWith('/api/')) {
+      return new Response(JSON.stringify({ error: 'Error interno al procesar la solicitud.' }), {
+        status: 500,
+        headers: {
+          'Content-Type': 'application/json',
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+        },
+      });
+    }
+    throw new Error('Internal Server Error');
+  }
   const headers = new Headers(response.headers);
 
   headers.set('Content-Security-Policy', CSP_POLICY);

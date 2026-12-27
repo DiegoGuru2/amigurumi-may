@@ -1,0 +1,62 @@
+---
+import MainLayout from '../layouts/MainLayout.astro';
+import { SITE } from '../lib/site';
+
+Astro.response.status = 404;
+---
+
+<MainLayout
+  title="Página no encontrada (404)"
+  description={`No encontramos la página que buscas en ${SITE.name}. Explora nuestro catálogo de tejidos artesanales hechos a mano.`}
+  currentPath="/404"
+>
+  <section class="relative overflow-hidden bg-watercolor py-16 sm:py-24">
+    <div class="mx-auto max-w-2xl px-4 sm:px-6 text-center">
+      <div
+        class="mx-auto flex h-28 w-28 items-center justify-center rounded-full border-2 border-lilac bg-white/95 p-4 shadow-[var(--shadow-card)]"
+      >
+        <img
+          src="/logo/logo-mark.png"
+          alt={`Ovillo de ${SITE.name}`}
+          width="80"
+          height="80"
+          class="h-full w-full object-contain"
+        />
+      </div>
+
+      <p class="mt-6 inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-1.5 text-xs font-extrabold uppercase tracking-[0.22em] text-lavender-deep shadow-xs">
+        Error 404
+      </p>
+
+      <h1 class="mt-4 text-3xl sm:text-5xl font-semibold text-plum leading-tight">
+        ¡Uy! Se nos escapó esta puntada
+      </h1>
+
+      <p class="mt-4 text-sm sm:text-base leading-relaxed text-muted">
+        La página o creación que buscas no existe, fue movida o el enlace está incompleto.
+        Pero tenemos muchas creaciones tejidas con amor esperándote.
+      </p>
+
+      <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
+        <a
+          href="/"
+          class="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-plum px-7 py-3.5 text-sm font-bold text-white shadow-[var(--shadow-pill)] transition-all hover:-translate-y-0.5 hover:bg-plum-dark"
+        >
+          Volver al inicio
+        </a>
+        <a
+          href="/catalogo"
+          class="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-lilac bg-white px-7 py-3.5 text-sm font-bold text-plum transition-colors hover:bg-blush"
+        >
+          Explorar catálogo
+        </a>
+        <a
+          href="/personalizados"
+          class="w-full sm:w-auto inline-flex items-center justify-center rounded-full border border-lilac bg-blush/60 px-6 py-3.5 text-sm font-bold text-plum transition-colors hover:bg-blush-deep"
+        >
+          Pedir personalizado ♡
+        </a>
+      </div>
+    </div>
+  </section>
+</MainLayout>
