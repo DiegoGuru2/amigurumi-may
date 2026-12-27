@@ -1,10 +1,13 @@
+import { showAdminConfirm, showAdminNotice } from '/scripts/admin-common.js';
+
 const csrfToken = document.getElementById('admin-root')?.dataset.csrf ?? '';
-const formSection = document.getElementById('product-form-section');
+const modal = document.getElementById('product-modal');
 const formTitle = document.getElementById('product-form-title');
 const form = document.getElementById('product-form');
 const btnNew = document.getElementById('btn-new-product');
 const btnClose = document.getElementById('btn-close-form');
 const btnCancel = document.getElementById('pf-cancel');
+const submitBtn = document.getElementById('pf-submit');
 const fileInput = document.getElementById('pf-file-input');
 const uploadStatus = document.getElementById('pf-upload-status');
 const imagesList = document.getElementById('pf-images-list');
@@ -65,13 +68,14 @@ function renderImages() {
   });
 }
 
-function openForm(product = null) {
-  if (!formSection || !formTitle) return;
+function openModal(product = null) {
+  if (!modal || !formTitle) return;
   feedbackEl?.classList.add('hidden');
-  formSection.classList.remove('hidden');
+  uploadStatus?.classList.add('hidden');
 
   if (!product) {
     formTitle.textContent = 'Nuevo producto';
+    if (submitBtn) submitBtn.textContent = 'Crear producto';
     if (idEl instanceof HTMLInputElement) idEl.value = '';
     if (nameEl instanceof HTMLInputElement) nameEl.value = '';
     if (priceEl instanceof HTMLInputElement) priceEl.value = '';
@@ -88,6 +92,7 @@ function openForm(product = null) {
     currentImages = [];
   } else {
     formTitle.textContent = `Editando: ${product.name}`;
+    if (submitBtn) submitBtn.textContent = 'Guardar cambios';
     if (idEl instanceof HTMLInputElement) idEl.value = product.id;
     if (nameEl instanceof HTMLInputElement) nameEl.value = product.name;
     if (catEl instanceof HTMLSelectElement && product.categoryId) catEl.value = product.categoryId;
@@ -110,22 +115,33 @@ function openForm(product = null) {
   }
 
   renderImages();
-  formSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+  document.body.classList.add('overflow-hidden');
+  if (nameEl instanceof HTMLInputElement) nameEl.focus();
 }
 
-function closeForm() {
-  formSection?.classList.add('hidden');
+function closeModal() {
+  modal?.classList.add('hidden');
+  modal?.classList.remove('flex');
+  document.body.classList.remove('overflow-hidden');
 }
 
-btnNew?.addEventListener('click', () => openForm(null));
-btnClose?.addEventListener('click', closeForm);
-btnCancel?.addEventListener('click', closeForm);
+btnNew?.addEventListener('click', () => openModal(null));
+btnClose?.addEventListener('click', closeModal);
+btnCancel?.addEventListener('click', closeModal);
+modal?.addEventListener('click', (e) => {
+  if (e.target === modal) closeModal();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeModal();
+});
 
 document.querySelectorAll('[data-edit-product]').forEach((btn) => {
   btn.addEventListener('click', () => {
     try {
       const data = JSON.parse(btn.getAttribute('data-edit-product') || '{}');
-      openForm(data);
+      openModal(data);
     } catch {
       // ignore invalid data
     }
@@ -204,6 +220,8 @@ form?.addEventListener('submit', async (e) => {
   const endpoint = editId ? `/api/admin/products/${encodeURIComponent(editId)}` : '/api/admin/products';
   const method = editId ? 'PUT' : 'POST';
 
+  if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = true;
+
   try {
     const res = await fetch(endpoint, {
       method,
@@ -215,10 +233,16 @@ form?.addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'No se pudo guardar el producto.');
-    showFeedback('Producto guardado correctamente. Actualizando lista...');
+
+    closeModal();
+    await showAdminNotice(
+      editId ? 'Producto actualizado' : 'Producto creado',
+      `"${payload.name}" se guardó correctamente y ya está visible en la tienda.`,
+    );
     window.location.reload();
   } catch (err) {
     showFeedback(err instanceof Error ? err.message : 'Error al guardar.', true);
+    if (submitBtn instanceof HTMLButtonElement) submitBtn.disabled = false;
   }
 });
 
@@ -226,17 +250,24 @@ document.querySelectorAll('[data-delete-product]').forEach((btn) => {
   btn.addEventListener('click', async () => {
     const id = btn.getAttribute('data-delete-product');
     const name = btn.getAttribute('data-delete-name') || 'este producto';
-    if (!id || !window.confirm(`¿Eliminar "${name}" definitivamente del catálogo?`)) return;
+    if (!id) return;
+    const confirmed = await showAdminConfirm(
+      'Eliminar producto',
+      `¿Deseas eliminar "${name}" definitivamente del catálogo? También se borrarán sus imágenes de Cloudinary.`,
+      'Sí, eliminar',
+    );
+    if (!confirmed) return;
 
     const res = await fetch(`/api/admin/products/${encodeURIComponent(id)}`, {
       method: 'DELETE',
       headers: { 'X-CSRF-Token': csrfToken },
     });
     if (res.ok) {
+      await showAdminNotice('Producto eliminado', `"${name}" fue eliminado del catálogo.`);
       window.location.reload();
     } else {
       const data = await res.json().catch(() => ({}));
-      window.alert(data.error || 'No se pudo eliminar.');
+      await showAdminNotice('Error al eliminar', data.error || 'No se pudo eliminar.', true);
     }
   });
 });

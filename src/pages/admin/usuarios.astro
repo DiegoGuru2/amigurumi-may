@@ -46,11 +46,20 @@ const rolesView = roles.map((r) => {
 ---
 
 <AdminLayout title="Usuarios y Roles" admin={admin} currentPath="/admin/usuarios">
-  <div>
-    <h1 class="text-3xl font-semibold text-plum">Usuarios y Roles</h1>
-    <p class="mt-1 text-sm text-muted">
-      Gestiona el acceso al panel. Tanto <strong>Super Administrador</strong> como <strong>Propietaria</strong> cuentan con todos los permisos.
-    </p>
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-semibold text-plum">Usuarios y Roles</h1>
+      <p class="mt-1 text-sm text-muted">
+        Tanto <strong>Super Administrador</strong> como <strong>Propietaria</strong> cuentan con todos los permisos.
+      </p>
+    </div>
+    <button
+      id="btn-new-user"
+      type="button"
+      class="self-start rounded-full bg-plum px-5 py-2.5 text-sm font-bold text-white hover:bg-plum-dark cursor-pointer shadow-xs"
+    >
+      + Nuevo usuario
+    </button>
   </div>
 
   <!-- Roles overview -->
@@ -71,39 +80,6 @@ const rolesView = roles.map((r) => {
     }
   </div>
 
-  <!-- Create new admin form -->
-  <section class="mt-8 rounded-3xl border border-lilac/80 bg-white p-6 shadow-[var(--shadow-card)]">
-    <h2 class="text-lg font-semibold text-plum">Crear nuevo usuario administrador</h2>
-    <form id="create-user-form" class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div>
-        <label for="uf-name" class="block text-xs font-bold uppercase tracking-wider text-plum">Nombre *</label>
-        <input id="uf-name" type="text" required maxlength="120" placeholder="Ej. Ana" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-3.5 py-2.5 text-sm" />
-      </div>
-      <div>
-        <label for="uf-email" class="block text-xs font-bold uppercase tracking-wider text-plum">Correo *</label>
-        <input id="uf-email" type="email" required maxlength="190" placeholder="correo@ejemplo.com" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-3.5 py-2.5 text-sm" />
-      </div>
-      <div>
-        <label for="uf-password" class="block text-xs font-bold uppercase tracking-wider text-plum">Contraseña (mín. 10) *</label>
-        <input id="uf-password" type="password" required minlength="10" maxlength="128" placeholder="Mayus+minus+num" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-3.5 py-2.5 text-sm" />
-      </div>
-      <div>
-        <label for="uf-role" class="block text-xs font-bold uppercase tracking-wider text-plum">Rol *</label>
-        <select id="uf-role" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-3.5 py-2.5 text-sm">
-          <option value="owner">Propietaria (todos los permisos)</option>
-          <option value="superadmin">Super Administrador</option>
-          <option value="editor">Editor de Catálogo</option>
-        </select>
-      </div>
-      <p id="uf-feedback" class="hidden sm:col-span-2 lg:col-span-4 rounded-2xl px-4 py-2.5 text-xs font-bold"></p>
-      <div class="sm:col-span-2 lg:col-span-4">
-        <button type="submit" class="rounded-full bg-plum px-6 py-2.5 text-sm font-bold text-white hover:bg-plum-dark cursor-pointer">
-          Agregar usuario
-        </button>
-      </div>
-    </form>
-  </section>
-
   <!-- Users Table -->
   <section class="mt-6 rounded-3xl border border-lilac/70 bg-white shadow-[var(--shadow-card)] overflow-hidden">
     <div class="overflow-x-auto">
@@ -114,62 +90,129 @@ const rolesView = roles.map((r) => {
             <th class="px-4 py-3.5">Rol</th>
             <th class="px-4 py-3.5">Estado</th>
             <th class="px-4 py-3.5">Último acceso</th>
-            <th class="px-5 py-3.5 text-right">Acciones rápidas</th>
+            <th class="px-5 py-3.5 text-right">Acciones</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-lilac/40">
           {
-            users.map((u) => (
-              <tr>
-                <td class="px-5 py-3.5">
-                  <p class="font-bold text-plum">{u.full_name}</p>
-                  <p class="text-xs text-muted">{u.email}</p>
-                </td>
-                <td class="px-4 py-3.5">
-                  <span class="rounded-full bg-blush px-3 py-1 text-xs font-bold text-plum">
-                    {u.role_name}
-                  </span>
-                </td>
-                <td class="px-4 py-3.5">
-                  <span
-                    class:list={[
-                      'rounded-full px-2.5 py-0.5 text-xs font-bold',
-                      u.is_active ? 'bg-sage-bg text-sage-dark' : 'bg-red-50 text-red-700',
-                    ]}
-                  >
-                    {u.is_active ? 'Activo' : 'Desactivado'}
-                  </span>
-                </td>
-                <td class="px-4 py-3.5 text-xs text-muted">
-                  {u.last_login_at ? new Date(u.last_login_at).toLocaleString('es-EC') : 'Sin ingresos aún'}
-                </td>
-                <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
-                  <button
-                    type="button"
-                    data-reset-pass={u.id}
-                    data-user-email={u.email}
-                    class="rounded-full border border-lilac bg-white px-3 py-1.5 text-xs font-bold text-plum hover:bg-blush cursor-pointer"
-                  >
-                    Cambiar clave
-                  </button>
-                  {u.id !== admin.adminId && (
+            users.map((u) => {
+              const serialized = JSON.stringify({
+                id: u.id,
+                fullName: u.full_name,
+                email: u.email,
+                roleCode: u.role_code,
+                isActive: Boolean(u.is_active),
+                isSelf: u.id === admin.adminId,
+              });
+              return (
+                <tr>
+                  <td class="px-5 py-3.5">
+                    <p class="font-bold text-plum">{u.full_name}</p>
+                    <p class="text-xs text-muted">{u.email}</p>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span class="rounded-full bg-blush px-3 py-1 text-xs font-bold text-plum">
+                      {u.role_name}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5">
+                    <span
+                      class:list={[
+                        'rounded-full px-2.5 py-0.5 text-xs font-bold',
+                        u.is_active ? 'bg-sage-bg text-sage-dark' : 'bg-red-50 text-red-700',
+                      ]}
+                    >
+                      {u.is_active ? 'Activo' : 'Desactivado'}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3.5 text-xs text-muted">
+                    {u.last_login_at ? new Date(u.last_login_at).toLocaleString('es-EC') : 'Sin ingresos aún'}
+                  </td>
+                  <td class="px-5 py-3.5 text-right whitespace-nowrap">
                     <button
                       type="button"
-                      data-toggle-active={u.id}
-                      data-next-active={u.is_active ? '0' : '1'}
-                      class="rounded-full border border-lilac bg-cream px-3 py-1.5 text-xs font-bold text-ink hover:bg-blush cursor-pointer"
+                      data-edit-user={serialized}
+                      class="rounded-full border border-lilac bg-white px-4 py-1.5 text-xs font-bold text-plum hover:bg-blush cursor-pointer"
                     >
-                      {u.is_active ? 'Desactivar' : 'Activar'}
+                      Editar
                     </button>
-                  )}
-                </td>
-              </tr>
-            ))
+                  </td>
+                </tr>
+              );
+            })
           }
         </tbody>
       </table>
     </div>
   </section>
+
+  <!-- Create / Edit User Modal -->
+  <div
+    id="user-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="um-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-plum-dark/65 p-4 backdrop-blur-xs"
+  >
+    <div class="relative w-full max-w-lg overflow-hidden rounded-[2rem] border border-lilac/80 bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-lilac/50 bg-watercolor-soft px-6 py-4">
+        <h2 id="um-title" class="text-xl font-semibold text-plum">Nuevo usuario</h2>
+        <button
+          id="um-close"
+          type="button"
+          aria-label="Cerrar modal"
+          class="flex h-9 w-9 items-center justify-center rounded-full border border-lilac bg-white text-plum hover:bg-blush cursor-pointer"
+        >
+          ✕
+        </button>
+      </div>
+
+      <form id="user-form" class="p-6 space-y-4">
+        <input id="uf-id" type="hidden" />
+        <div>
+          <label for="uf-name" class="block text-xs font-bold uppercase tracking-wider text-plum">Nombre completo *</label>
+          <input id="uf-name" type="text" required maxlength="120" placeholder="Ej. Maybelline" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-4 py-2.5 text-sm focus:border-plum focus:bg-white focus:outline-none" />
+        </div>
+        <div>
+          <label for="uf-email" class="block text-xs font-bold uppercase tracking-wider text-plum">Correo electrónico *</label>
+          <input id="uf-email" type="email" required maxlength="190" placeholder="correo@ejemplo.com" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-4 py-2.5 text-sm focus:border-plum focus:bg-white focus:outline-none" />
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="uf-role" class="block text-xs font-bold uppercase tracking-wider text-plum">Rol *</label>
+            <select id="uf-role" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-3.5 py-2.5 text-sm focus:border-plum focus:bg-white focus:outline-none">
+              <option value="owner">Propietaria (todos los permisos)</option>
+              <option value="superadmin">Super Administrador</option>
+              <option value="editor">Editor de Catálogo</option>
+            </select>
+          </div>
+          <div id="uf-active-wrap" class="flex items-end pb-2">
+            <label class="inline-flex items-center gap-2 text-sm font-semibold text-ink cursor-pointer">
+              <input id="uf-active" type="checkbox" checked class="h-4 w-4 accent-plum" />
+              <span>Cuenta activa</span>
+            </label>
+          </div>
+        </div>
+        <div>
+          <label id="uf-pass-label" for="uf-password" class="block text-xs font-bold uppercase tracking-wider text-plum">
+            Contraseña (mín. 10 caracteres, mayús, minús y número)
+          </label>
+          <input id="uf-password" type="password" maxlength="128" placeholder="Déjalo vacío para mantener la actual" class="mt-1.5 w-full rounded-2xl border border-lilac bg-cream px-4 py-2.5 text-sm focus:border-plum focus:bg-white focus:outline-none" />
+        </div>
+
+        <p id="uf-feedback" class="hidden rounded-2xl px-4 py-2.5 text-xs font-bold"></p>
+
+        <div class="flex items-center justify-end gap-3 border-t border-lilac/40 pt-4">
+          <button id="um-cancel" type="button" class="rounded-full border border-lilac bg-white px-5 py-2.5 text-sm font-bold text-plum hover:bg-blush cursor-pointer">
+            Cancelar
+          </button>
+          <button id="uf-submit" type="submit" class="rounded-full bg-plum px-6 py-2.5 text-sm font-bold text-white hover:bg-plum-dark cursor-pointer">
+            Guardar usuario
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <script type="module" src="/scripts/admin-users.js"></script>
 </AdminLayout>
