@@ -408,13 +408,17 @@ async function main() {
     await conn.changeUser({ database });
     console.log(`Using database "${database}".`);
 
-    // 1. Execute schema statements one by one
+    // 1. Execute schema statements one by one (strip SQL comment lines first)
     const schemaPath = path.resolve(process.cwd(), 'db/schema.sql');
-    const schemaSql = fs.readFileSync(schemaPath, 'utf8');
+    const schemaSql = fs
+      .readFileSync(schemaPath, 'utf8')
+      .split(/\r?\n/)
+      .filter((line) => !line.trim().startsWith('--'))
+      .join('\n');
     const statements = schemaSql
-      .split(/;\s*\r?\n/)
-      .map((s) => s.trim())
-      .filter((s) => s.length > 0 && !s.startsWith('--'));
+      .split(/;\s*\n/)
+      .map((s) => s.trim().replace(/;$/, ''))
+      .filter((s) => s.length > 0);
 
     for (const stmt of statements) {
       await conn.query(stmt);
